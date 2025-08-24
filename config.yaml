@@ -1,0 +1,51 @@
+udp:
+  addr: "0.0.0.0"
+  port: 2055
+
+netflow:
+  versions: [5, 9]
+  fields:
+    - timestamp
+    - src_ip
+    - dst_ip
+    - src_port
+    - dst_port
+    - protocol
+    - in_bytes
+    - in_packets
+    - first_seen
+    - last_seen
+    - tcp_flags
+    - next_hop
+
+clickhouse:
+  host: "localhost"
+  port: 9000
+  database: "netflow"
+  table: "netflow_data"
+  batch_size: 1000
+  flush_interval: "5s"
+  max_connections: 10
+  max_retries: 5           # Максимум 5 попыток
+  retry_delay: "2s"         # Базовая задержка 2 секунды
+
+health:
+  port: "8080"
+  enabled: true
+
+filters:
+  enabled: true
+  denied_protocols:
+    - "icmp"    # Не собираем ICMP
+    - "gre"     # Не собираем GRE
+  denied_networks:
+    - "10.0.0.0/8"      # Внутренняя сеть
+    - "192.168.0.0/16"  # Внутренняя сеть
+    - "172.16.0.0/12"   # Внутренняя сеть
+  allowed_networks:
+    - "0.0.0.0/0"       # Разрешаем все, кроме denied
+  min_packets: 10       # Только flow с ≥10 пакетами
+  min_bytes: 1024       # Только flow с ≥1KB данных
+
+workers: 16
+buffer: 10000
